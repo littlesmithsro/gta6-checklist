@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GTA VI — kompletný checklist</title>
+<style>
+  :root{
+    --bg:#0d0f14; --card:#161a22; --card2:#1c212d; --text:#e8ebf0; --muted:#9aa3b2;
+    --accent:#ff6ec7; --accent2:#ffb347; --ok:#3ddc84; --border:#262d3b;
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    font-size:16px;line-height:1.45}
+  header{position:sticky;top:0;z-index:10;background:rgba(13,15,20,.92);backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--border);padding:14px 16px 12px}
+  h1{font-size:20px;margin:0 0 8px}
+  h1 .pink{color:var(--accent)}
+  .bar{height:12px;background:var(--card2);border-radius:99px;overflow:hidden;border:1px solid var(--border)}
+  .bar>i{display:block;height:100%;width:0%;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .25s}
+  .stats{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px;font-size:13px;color:var(--muted)}
+  .stats b{color:var(--text)}
+  .controls{padding:12px 16px 0;display:grid;gap:10px}
+  input[type=search],select{background:var(--card);color:var(--text);border:1px solid var(--border);
+    border-radius:10px;padding:11px 12px;font-size:16px;width:100%}
+  .row{display:flex;gap:10px;flex-wrap:wrap}
+  .row>*{flex:1 1 140px}
+  button.chip{background:var(--card);color:var(--muted);border:1px solid var(--border);border-radius:99px;
+    padding:8px 14px;font-size:14px;cursor:pointer}
+  button.chip.on{background:var(--accent);color:#14141a;border-color:var(--accent);font-weight:700}
+  button.danger{background:transparent;color:#ff8f8f;border:1px solid #5a2b33;border-radius:10px;padding:10px 14px;font-size:14px;cursor:pointer}
+  main{padding:8px 16px 60px;max-width:900px;margin:0 auto}
+  section.cat{margin-top:22px}
+  section.cat>h2{font-size:17px;margin:0 0 4px;display:flex;justify-content:space-between;align-items:baseline}
+  section.cat>h2 .cnt{font-size:13px;color:var(--muted);font-weight:400}
+  section.cat>.mini{height:6px;background:var(--card2);border-radius:99px;margin:0 0 10px;overflow:hidden}
+  section.cat>.mini>i{display:block;height:100%;background:var(--ok);width:0%}
+  ul.items{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+  li.item{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px}
+  li.item.done{opacity:.55}
+  li.item.done .nm{text-decoration:line-through}
+  .top{display:flex;gap:10px;align-items:flex-start}
+  .top input[type=checkbox]{width:24px;height:24px;flex:0 0 auto;margin-top:1px;accent-color:var(--accent)}
+  .nm{font-weight:650;font-size:16px;overflow-wrap:anywhere}
+  .meta{font-size:13px;color:var(--muted);margin-top:3px;display:flex;gap:6px;flex-wrap:wrap}
+  .tag{background:var(--card2);border:1px solid var(--border);border-radius:99px;padding:1px 9px;color:var(--muted)}
+  .tag.ch{background:#33202e;color:#ff9fd4;border-color:#5a3049}
+  .det{font-size:14px;color:#c6cdd8;margin-top:7px;overflow-wrap:anywhere}
+  .det .code{font-family:ui-monospace,Menlo,monospace;background:#000;color:var(--accent2);
+    border:1px solid #4a3a1e;border-radius:7px;padding:1px 8px;font-weight:700}
+  .src{font-size:12px;margin-top:7px}
+  .src a{color:var(--muted);text-decoration:none;border-bottom:1px dotted var(--muted)}
+  .empty{color:var(--muted);text-align:center;padding:40px 0}
+  .note{font-size:13px;color:var(--muted);margin-top:6px}
+  footer{max-width:900px;margin:0 auto;padding:0 16px 40px;color:var(--muted);font-size:12px}
+  @media (min-width:760px){ .controls{grid-template-columns:2fr 1fr 1fr} }
+</style>
+</head>
+<body>
+<header>
+  <h1>GTA VI <span class="pink">kompletný checklist</span></h1>
+  <div class="bar" role="progressbar" aria-label="Celkový progress"><i id="barFill"></i></div>
+  <div class="stats">
+    <span>Celkom: <b id="stTotal">0</b></span>
+    <span>Hotovo: <b id="stDone">0</b></span>
+    <span>Zostáva: <b id="stLeft">0</b></span>
+    <span><b id="stPct">0 %</b></span>
+  </div>
+</header>
+
+<div class="controls">
+  <input type="search" id="q" placeholder="Hľadať názov, lokáciu, kód, postavu…" autocomplete="off">
+  <select id="catFilter" aria-label="Kategória"></select>
+  <select id="charFilter" aria-label="Postava">
+    <option value="">Postava: všetky</option>
+    <option value="jason">Jason</option>
+    <option value="lucia">Lucia</option>
+    <option value="obaja">Obaja</option>
+  </select>
+  <div class="row" id="stateRow">
+    <button class="chip on" data-state="all">Všetko</button>
+    <button class="chip" data-state="left">Len chýbajúce</button>
+    <button class="chip" data-state="done">Len hotové</button>
+    <button class="danger" id="resetBtn" style="flex:0 0 auto">Reset</button>
+  </div>
+  <p class="note">Progress sa ukladá len v tomto prehliadači (localStorage). Na inom zariadení/prehliadači začínaš od nuly.</p>
+</div>
+
+<main id="list"></main>
+<footer>
+  Neoficiálny fanúšikovský checklist. Dáta pochádzajú z verejných návodov a databáz (PowerPyx, GTABase, MapGenie, tracker.gg, progressbar.gg a ďalšie) — každá položka má odkaz na svoj zdroj. Pri rozpore medzi zdrojmi ver radšej hre (Progress menu). Grand Theft Auto VI je ochranná známka Take-Two Interactive.
+</footer>
+
+<script>
+const ITEMS = /*__DATA_JSON__*/;
+const LS_KEY = "gta6-checklist-v1";
+const CAT_LABELS = {
+  "completion":"100 % completion (35 požiadaviek)",
+  "story":"Hlavné misie (príbeh)",
+  "side":"Vedľajšie / voliteľné misie",
+  "strangers":"Strangers &amp; Freaks + bunkre",
+  "stat-boosts":"Permanentné stat boosty",
+  "crime":"Lúpeže a kriminálne aktivity",
+  "safes":"Trezory a safe kódy",
+  "collectibles":"Collectibles",
+  "stunts":"Stunty",
+  "races":"Preteky",
+  "activities":"Aktivity a výzvy",
+  "easter-eggs":"Easter eggy a tajomstvá",
+  "vehicles":"Vozidlá (WAiNK sken)",
+  "weapons":"Zbrane",
+  "animals":"Zvieratá (štúdium)"
+};
+const CAT_ORDER = Object.keys(CAT_LABELS);
+
+let store = {};
+let storageOK = true;
+try {
+  const raw = localStorage.getItem(LS_KEY);
+  if (raw) store = JSON.parse(raw) || {};
+} catch(e){ storageOK = false; }
+function save(){
+  if (!storageOK) return;
+  try { localStorage.setItem(LS_KEY, JSON.stringify(store)); }
+  catch(e){ storageOK = false; }
+}
+const byId = {};
+ITEMS.forEach(it => byId[it.id] = it);
+
+const state = { q:"", cat:"", chr:"", mode:"all" };
+
+const $ = id => document.getElementById(id);
+const els = { q:$("q"), cat:$("catFilter"), chr:$("charFilter"), list:$("list"),
+  bar:$("barFill"), total:$("stTotal"), done:$("stDone"), left:$("stLeft"), pct:$("stPct") };
+
+// kategórie do selectu
+(function(){
+  const present = CAT_ORDER.filter(c => ITEMS.some(i => i.category === c));
+  const extra = [...new Set(ITEMS.map(i => i.category))].filter(c => !present.includes(c));
+  const all = present.concat(extra);
+  const frag = document.createElement("option");
+  frag.value = ""; frag.textContent = "Kategória: všetky"; els.cat.appendChild(frag);
+  all.forEach(c => {
+    const o = document.createElement("option");
+    o.value = c;
+    o.textContent = (CAT_LABELS[c] || c).replace(/&amp;/g, "&") + " (" + ITEMS.filter(i=>i.category===c).length + ")";
+    els.cat.appendChild(o);
+  });
+})();
+
+function charMatch(it){
+  if (!state.chr) return true;
+  const c = (it.character || "").toLowerCase();
+  if (state.chr === "jason") return c.includes("jason");
+  if (state.chr === "lucia") return c.includes("lucia");
+  return c.includes("jason") && c.includes("lucia"); // obaja
+}
+function textMatch(it){
+  if (!state.q) return true;
+  const hay = [it.name, it.location, it.details, it.character, it.chapter, it.unlock].join(" ").toLowerCase();
+  return state.q.split(/\s+/).every(w => hay.includes(w));
+}
+function stateMatch(it){
+  const done = !!store[it.id];
+  if (state.mode === "left") return !done;
+  if (state.mode === "done") return done;
+  return true;
+}
+
+function esc(s){
+  return (s||"").replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+}
+function codeify(txt){
+  // zvýrazni 3–4 miestne kódy v detaile
+  return esc(txt).replace(/\b(\d{3,4})\b/g, '<span class="code">$1</span>');
+}
+
+function render(){
+  const filtered = ITEMS.filter(it =>
+    (!state.cat || it.category === state.cat) && charMatch(it) && textMatch(it) && stateMatch(it));
+  const groups = new Map();
+  filtered.forEach(it => {
+    if (!groups.has(it.category)) groups.set(it.category, []);
+    groups.get(it.category).push(it);
+  });
+  const cats = [...groups.keys()].sort((a,b) => {
+    const ia = CAT_ORDER.indexOf(a), ib = CAT_ORDER.indexOf(b);
+    return (ia<0?99:ia) - (ib<0?99:ib);
+  });
+  const html = [];
+  let shown = 0;
+  for (const cat of cats){
+    const arr = groups.get(cat);
+    const totalCat = ITEMS.filter(i => i.category === cat).length;
+    const doneCat = ITEMS.filter(i => i.category === cat && store[i.id]).length;
+    const pct = totalCat ? Math.round(doneCat/totalCat*100) : 0;
+    html.push(`<section class="cat"><h2>${CAT_LABELS[cat] || esc(cat)}<span class="cnt">${doneCat} / ${totalCat}</span></h2>`);
+    html.push(`<div class="mini"><i style="width:${pct}%"></i></div><ul class="items">`);
+    for (const it of arr.slice(0, 1000)){
+      shown++;
+      const done = !!store[it.id];
+      const tags = [];
+      if (it.character) tags.push(`<span class="tag">${esc(it.character)}</span>`);
+      if (it.chapter) tags.push(`<span class="tag ch">${esc(it.chapter)}</span>`);
+      if (it.unlock) tags.push(`<span class="tag">Unlock: ${esc(it.unlock)}</span>`);
+      if (it.location) tags.push(`<span class="tag">📍 ${esc(it.location)}</span>`);
+      html.push(`<li class="item${done?" done":""}" data-id="${esc(it.id)}">
+        <div class="top"><input type="checkbox" ${done?"checked":""} aria-label="Hotovo">
+        <div><div class="nm">${esc(it.name)}</div>
+        ${tags.length?`<div class="meta">${tags.join("")}</div>`:""}
+        ${it.details?`<div class="det">${codeify(it.details)}</div>`:""}
+        ${it.source?`<div class="src"><a href="${esc(it.source)}" target="_blank" rel="noopener">zdroj ↗</a></div>`:""}
+        </div></div></li>`);
+    }
+    if (arr.length > 1000)
+      html.push(`<li class="note">… a ďalších ${arr.length-1000} položiek — upresni vyhľadávanie.</li>`);
+    html.push(`</ul></section>`);
+  }
+  els.list.innerHTML = filtered.length ? html.join("") :
+    `<div class="empty">Nič sa nenašlo. Skús iný filter alebo hľadaj „bunker“, „safe“, názov postavy…</div>`;
+  updateStats();
+}
+
+function updateStats(){
+  const total = ITEMS.length;
+  const done = ITEMS.reduce((n,it) => n + (store[it.id] ? 1 : 0), 0);
+  const pct = total ? Math.round(done/total*1000)/10 : 0;
+  els.bar.style.width = (total ? done/total*100 : 0) + "%";
+  els.total.textContent = total;
+  els.done.textContent = done;
+  els.left.textContent = total - done;
+  els.pct.textContent = pct + " %";
+}
+
+els.list.addEventListener("change", e => {
+  const box = e.target.closest("input[type=checkbox]");
+  if (!box) return;
+  const li = box.closest("li.item");
+  const id = li && li.dataset.id;
+  if (!id || !byId[id]) return;
+  if (box.checked) store[id] = 1; else delete store[id];
+  save();
+  li.classList.toggle("done", box.checked);
+  if (state.mode !== "all") render(); else { updateStats(); renderCatsOnly(); }
+});
+// po odkliknutí v móde 'všetko' stačí po krátkej pauze prerenderovať (obnovia sa počty kategórií aj scroll)
+function renderCatsOnly(){ /* jednoduchý rerender je spoľahlivejší; robíme ho s malým oneskorením */ 
+  clearTimeout(window.__rc); window.__rc = setTimeout(render, 60);
+}
+
+let deb;
+els.q.addEventListener("input", () => { clearTimeout(deb); deb = setTimeout(() => { state.q = els.q.value.trim().toLowerCase(); render(); }, 120); });
+els.cat.addEventListener("change", () => { state.cat = els.cat.value; render(); });
+els.chr.addEventListener("change", () => { state.chr = els.chr.value; render(); });
+
+$("stateRow").addEventListener("click", e => {
+  const b = e.target.closest("button.chip");
+  if (!b) return;
+  document.querySelectorAll("#stateRow .chip").forEach(x => x.classList.toggle("on", x === b));
+  state.mode = b.dataset.state;
+  render();
+});
+
+$("resetBtn").addEventListener("click", () => {
+  if (!confirm("Vymazať všetok progress v tomto prehliadači?")) return;
+  store = {};
+  save();
+  render();
+});
+
+render();
+</script>
+</body>
+</html>
