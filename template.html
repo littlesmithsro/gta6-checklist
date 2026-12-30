@@ -53,6 +53,11 @@
     border:1px solid #4a3a1e;border-radius:7px;padding:1px 8px;font-weight:700}
   .src{font-size:12px;margin-top:7px}
   .src a{color:var(--muted);text-decoration:none;border-bottom:1px dotted var(--muted)}
+  .src a.maplink{display:inline-block;background:#2b2140;color:#cdb8ff;border:1px solid #4a3670;
+    border-radius:99px;padding:5px 12px;font-size:13px;font-weight:700;text-decoration:none}
+  .src a.maplink:hover{background:#3a2d57}
+  .src a.maplink.pin{background:#0f2b1d;color:#7dffa8;border-color:#1f5a3c}
+  .src a.maplink.pin:hover{background:#17402c}
   .empty{color:var(--muted);text-align:center;padding:40px 0}
   .note{font-size:13px;color:var(--muted);margin-top:6px}
   footer{max-width:900px;margin:0 auto;padding:0 16px 40px;color:var(--muted);font-size:12px}
@@ -207,12 +212,15 @@ function render(){
       if (it.chapter) tags.push(`<span class="tag ch">${esc(it.chapter)}</span>`);
       if (it.unlock) tags.push(`<span class="tag">Unlock: ${esc(it.unlock)}</span>`);
       if (it.location) tags.push(`<span class="tag">📍 ${esc(it.location)}</span>`);
+      const isPin = it.mapUrl && (it.mapUrl.includes("locationIds=") || it.mapUrl.includes("poi="));
+      const mapHtml = it.mapUrl ? `<a class="maplink${isPin?" pin":""}" href="${esc(it.mapUrl)}" target="_blank" rel="noopener">${isPin?"📍 Pozri pin na mape":"🗺️ Mapa (MapGenie/GTABase)"}</a>` : "";
+      const srcHtml = it.source ? `<a href="${esc(it.source)}" target="_blank" rel="noopener">návod ↗</a>` : "";
       html.push(`<li class="item${done?" done":""}" data-id="${esc(it.id)}">
         <div class="top"><input type="checkbox" ${done?"checked":""} aria-label="Hotovo">
         <div><div class="nm">${esc(it.name)}</div>
         ${tags.length?`<div class="meta">${tags.join("")}</div>`:""}
         ${it.details?`<div class="det">${codeify(it.details)}</div>`:""}
-        ${it.source?`<div class="src"><a href="${esc(it.source)}" target="_blank" rel="noopener">zdroj ↗</a></div>`:""}
+        ${(mapHtml||srcHtml)?`<div class="src">${mapHtml}${srcHtml?" "+srcHtml:""}</div>`:""}
         </div></div></li>`);
     }
     if (arr.length > 1000)

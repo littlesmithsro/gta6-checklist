@@ -46,6 +46,7 @@ def load_items():
                 "location": str(it.get("location") or "").strip(),
                 "details": str(it.get("details") or "").strip(),
                 "source": str(it.get("source") or "").strip(),
+                "mapUrl": str(it.get("mapUrl") or "").strip(),
             })
     order = {c: i for i, c in enumerate(CATEGORY_ORDER)}
     items.sort(key=lambda x: (order.get(x["category"], 99), x["category"], x["name"].lower()))
